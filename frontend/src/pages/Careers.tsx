@@ -125,7 +125,19 @@ function Careers() {
         }),
       })
 
-      const result = await response.json()
+      const responseText = await response.text()
+
+let result
+
+try {
+  result = JSON.parse(responseText)
+} catch {
+  console.error('CAREER API RETURNED HTML:', responseText)
+
+  throw new Error(
+    `Backend returned HTML instead of JSON. Check API URL and Render deployment. HTTP ${response.status}`
+  )
+}
 
       if (!response.ok) {
         throw new Error(
