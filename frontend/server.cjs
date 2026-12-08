@@ -404,6 +404,120 @@ Do not falsely claim the mission is passed.
 })
 
 // ------------------------------------
+// AI Career Path Recommendations
+// ------------------------------------
+
+app.post('/api/careers', async (req, res) => {
+  try {
+    const { skills, interests, preferredCareer = '' } = req.body
+
+    if (
+      typeof skills !== 'string' ||
+      typeof interests !== 'string' ||
+      !skills.trim() ||
+      !interests.trim()
+    ) {
+      return res.status(400).json({
+        error: 'Please enter your skills and interests.'
+      })
+    }
+
+    const prompt = `
+You are SkillBridge, an expert AI career guidance advisor.
+
+STUDENT SKILLS:
+${skills.trim()}
+
+STUDENT INTERESTS:
+${interests.trim()}
+
+PREFERRED CAREER:
+${preferredCareer || 'No specific preference'}
+
+Recommend 3 suitable career paths for this student.
+
+Return ONLY valid JSON. Do not use markdown or code fences.
+
+Use exactly this structure:
+
+{
+  "recommendations": [
+    {
+      "title": "Full Stack Developer",
+      "matchScore": 90,
+      "summary": "A short description of this career.",
+      "whyItFits": "Explain why this career matches the student's skills and interests.",
+      "skillsToLearn": [
+        "React",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "roadmap": [
+        "Learn advanced JavaScript",
+        "Build React projects",
+        "Learn backend development",
+        "Build and deploy a full-stack application"
+      ]
+    }
+  ],
+  "generalAdvice": "Personalized career advice for this student."
+}
+
+RULES:
+- Return exactly 3 career recommendations.
+- matchScore must be an integer between 0 and 100.
+- Recommend realistic careers based on the student's actual skills and interests.
+- Do not assume the student knows skills they did not mention.
+- Keep roadmaps practical and beginner-friendly.
+- Do not invent guaranteed salaries or job placements.
+- Make each recommendation meaningfully different.
+`
+
+    const result = await generateAI(prompt, true)
+
+    let careerData
+
+    try {
+      careerData = JSON.parse(result)
+    } catch {
+      throw new Error('AI returned an invalid career recommendation format.')
+    }
+
+    if (
+      !careerData ||
+      !Array.isArray(careerData.recommendations) ||
+      careerData.recommendations.length === 0 ||
+      typeof careerData.generalAdvice !== 'string'
+    ) {
+      throw new Error('AI returned incomplete career recommendations.')
+    }
+
+    const recommendations = careerData.recommendations
+      .filter(item =>
+        item &&
+        typeof item.title === 'string' &&
+        typeof item.summary === 'string' &&
+        typeof item.whyItFits === 'string' &&
+        Array.isArray(item.skillsToLearn) &&
+        Array.isArray(item.roadmap)
+      )
+      .slice(0, 3)
+
+    if (recommendations.length === 0) {
+      throw new Error('No valid career recommendations were generated.')
+    }
+
+    res.json({
+      recommendations,
+      generalAdvice: careerData.generalAdvice
+    })
+
+  } catch (error) {
+    handleError(res, error, 'CAREER RECOMMENDATION ERROR')
+  }
+})
+
+// ------------------------------------
 // Start server
 // ------------------------------------
 

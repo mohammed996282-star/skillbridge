@@ -18,6 +18,7 @@ import LearningMissions from './pages/LearningMissions'
 import MissionWorkspace from './pages/MissionWorkspace'
 import Portfolio from './pages/Portfolio'
 import PublicPortfolio from './pages/PublicPortfolio'
+import Careers from './pages/Careers'
 
 function ProtectedRoutes() {
   const { session, loading } = useAuth()
@@ -33,34 +34,12 @@ function ProtectedRoutes() {
   return <Outlet />
 }
 
-function Careers() {
-  return (
-    <>
-      <p className="welcome-label">EXPLORE YOUR FUTURE</p>
-      <h1>Career Paths</h1>
-
-      <div className="content-card">
-        <h3>Explore career opportunities</h3>
-        <p className="muted">
-          Discover career paths based on your skills and interests.
-        </p>
-      </div>
-    </>
-  )
-}
-
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public routes — no login required */}
-
       <Route path="/p/:slug" element={<PublicPortfolio />} />
 
-      {/* Authentication */}
-
       <Route path="/login" element={<AuthPage />} />
-
-      {/* Protected student dashboard */}
 
       <Route element={<ProtectedRoutes />}>
         <Route element={<Layout />}>
